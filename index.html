@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Traveloop</title>
+
+  <!-- Simple Styling -->
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      text-align: center;
+      margin: 0;
+      padding: 0;
+    }
+
+    h1 {
+      background: #2c3e50;
+      color: white;
+      padding: 15px;
+      margin: 0;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 400px;
+      margin: 20px auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px lightgray;
+    }
+
+    input {
+      width: 95%;
+      padding: 8px;
+      margin: 5px 0;
+    }
+
+    button {
+      padding: 8px 15px;
+      margin-top: 10px;
+      background: #3498db;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #2980b9;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    li {
+      background: #ecf0f1;
+      margin: 5px 0;
+      padding: 8px;
+      border-radius: 5px;
+    }
+
+    .deleteBtn {
+      background: red;
+      margin-left: 10px;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>Traveloop</h1>
+
+<div class="container">
+  <h2>Create Trip</h2>
+
+  <input type="text" id="tripName" placeholder="Trip Name">
+  <input type="date" id="startDate">
+  <input type="date" id="endDate">
+
+  <button onclick="addTrip()">Save Trip</button>
+</div>
+
+<div class="container">
+  <h2>My Trips</h2>
+  <ul id="tripList"></ul>
+</div>
+
+<script>
+  // Load trips from browser storage
+  let trips = JSON.parse(localStorage.getItem("trips")) || [];
+
+  function saveToStorage() {
+    localStorage.setItem("trips", JSON.stringify(trips));
+  }
+
+  function addTrip() {
+    const name = document.getElementById("tripName").value;
+    const start = document.getElementById("startDate").value;
+    const end = document.getElementById("endDate").value;
+
+    if (!name || !start || !end) {
+      alert("Please fill all fields");
+      return;
+    }
+
+    trips.push({ name, start, end });
+
+    saveToStorage();
+    displayTrips();
+
+    document.getElementById("tripName").value = "";
+    document.getElementById("startDate").value = "";
+    document.getElementById("endDate").value = "";
+  }
+
+  function displayTrips() {
+    const list = document.getElementById("tripList");
+    list.innerHTML = "";
+
+    trips.forEach((trip, index) => {
+      list.innerHTML += `
+        <li>
+          ${trip.name} (${trip.start} - ${trip.end})
+          <button class="deleteBtn" onclick="deleteTrip(${index})">Delete</button>
+        </li>
+      `;
+    });
+  }
+
+  function deleteTrip(index) {
+    trips.splice(index, 1);
+    saveToStorage();
+    displayTrips();
+  }
+
+  // Show trips on page load
+  displayTrips();
+</script>
+
+</body>
+</html>
